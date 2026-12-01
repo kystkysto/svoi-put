@@ -36,6 +36,20 @@
     f.src = base + "?iframe=1&src=" + encodeURIComponent(src);
     if (a) a.href = base + "?src=" + encodeURIComponent(src);
   }
+  if (f && window && window.addEventListener) {
+    window.addEventListener("message", function (ev) {
+      try {
+        if (ev.origin !== "https://forms.yandex.ru") return;
+        var d = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data;
+        var h = d && Number(d["iframe-height"]);
+        if (h && isFinite(h) && h >= 250 && h <= 4000 && f.style) {
+          var px = (Math.ceil(h) + 48) + "px";
+          f.style.height = px;
+          f.style.minHeight = px;
+        }
+      } catch (e) {}
+    });
+  }
   if (document.querySelectorAll && src !== "direct") {
     var bl = document.querySelectorAll("[data-beta-link]");
     for (var bi = 0; bi < bl.length; bi++) {
