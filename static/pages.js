@@ -1,8 +1,16 @@
 (function () {
   "use strict";
   var p = new URLSearchParams(location.search);
+  var rawSrc = (p.get("src") || p.get("utm_source") || "").toLowerCase().slice(0, 40);
   var src = (p.get("src") || p.get("utm_source") || "direct").toLowerCase().slice(0, 40);
-  if (!/^(direct|friend|assoc|interview|other|(ya|vk|tg)_[a-z]{2,16})$/.test(src)) src = "other";
+  if (!/^(direct|friend|assoc|interview|other|(ya|vk|tg)_[a-z0-9]{2,16})$/.test(src)) src = "other";
+  try {
+    var ss = window && window.sessionStorage;
+    if (ss) {
+      if (rawSrc && src !== "direct" && src !== "other") ss.setItem("sp_src", src);
+      else if (!rawSrc && src === "direct" && ss.getItem("sp_src")) src = ss.getItem("sp_src");
+    }
+  } catch (e) {}
 
   if (src === "ya_pain" || src === "ya_schoolpain") {
     try {
@@ -12,6 +20,14 @@
       if (h1) h1.textContent = "Ребёнок устал от школы и домашек? Передайте учёбу персональному ИИ-наставнику.";
       if (note) note.textContent = "Полная программа 1–11 классов дома за ~2 часа в день вместо 6 часов школы. Открываем ранний доступ: 2 недели бесплатно. Аттестация — в прикреплённой школе.";
     } catch (e) {}
+  } else if (src === "ya_beta5") {
+    try {
+      var ey5 = document.querySelector(".hero .eyebrow"), h15 = document.querySelector(".hero h1"),
+          note5 = document.querySelector(".hero .note");
+      if (ey5) ey5.textContent = "Бесплатный тест · Математика 5 класс (подходит для 4–6 кл.)";
+      if (h15) h15.textContent = "Математика 5 класс с ИИ-наставником — откройте бесплатно прямо сейчас.";
+      if (note5) note5.textContent = "40 коротких видео, 18 анти-чит игр, практика уровня ВПР и ИИ-помощник без готовых ответов из ГДЗ. Вход без имени, телефона и почты.";
+    } catch (e) {}
   }
 
   var f = document.getElementById("yform"), a = document.getElementById("yformLink");
@@ -19,6 +35,12 @@
     var base = f.getAttribute("data-form");
     f.src = base + "?iframe=1&src=" + encodeURIComponent(src);
     if (a) a.href = base + "?src=" + encodeURIComponent(src);
+  }
+  if (document.querySelectorAll && src !== "direct") {
+    var bl = document.querySelectorAll("[data-beta-link]");
+    for (var bi = 0; bi < bl.length; bi++) {
+      if (bl[bi].href) bl[bi].href = bl[bi].href + (bl[bi].href.indexOf("?") >= 0 ? "&" : "?") + "src=" + encodeURIComponent(src);
+    }
   }
 
   var themes = {
