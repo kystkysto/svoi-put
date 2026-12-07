@@ -3,7 +3,7 @@
   var p = new URLSearchParams(location.search);
   var rawSrc = (p.get("src") || p.get("utm_source") || "").toLowerCase().slice(0, 40);
   var src = (p.get("src") || p.get("utm_source") || "direct").toLowerCase().slice(0, 40);
-  if (!/^(direct|friend|assoc|interview|other|(ya|vk|tg)_[a-z0-9]{2,16})$/.test(src)) src = "other";
+  if (!/^(direct|friend|assoc|interview|other|(ya|vk|tg|reels|yt|ig)_[a-z0-9_]{2,20})$/.test(src)) src = "other";
   try {
     var ss = window && window.sessionStorage;
     if (ss) {
@@ -109,20 +109,50 @@
 
   var demoBox = document.getElementById("demoBox");
   if (!demoBox) return;
-  var exEl = document.getElementById("demoExplain");
-  var qEl = document.getElementById("demoQuestion");
+  var pSc = document.getElementById("demoPanelScales");
+  var pMc = document.getElementById("demoPanelMc");
+  var pFb = document.getElementById("demoPanelFb");
   var repEl = document.getElementById("demoReply");
   var tabs = demoBox.querySelectorAll("[data-demo-theme]");
   var opts = demoBox.querySelectorAll("[data-demo-ans]");
+  var mcCells = demoBox.querySelectorAll(".demo-mc-cell");
+  var betaBtn = document.getElementById("demoBetaLink");
+  var voiceBtn = document.getElementById("demoVoiceBtn");
+  var audioEl = document.getElementById("demoAudio");
+  var curTheme = "scales";
+  var mcPicked = [false, false, false, false];
 
+  var showReply = function (isOk, msg) {
+    if (!repEl) return;
+    repEl.hidden = false;
+    repEl.classList.remove("is-right", "is-hint");
+    repEl.classList.add(isOk ? "is-right" : "is-hint");
+    repEl.textContent = msg;
+  };
   var clearAnswer = function () {
     for (var i = 0; i < opts.length; i++) opts[i].classList.remove("is-right", "is-wrong");
-    if (repEl) {
-      repEl.hidden = true;
-      repEl.classList.remove("is-right", "is-hint");
-      repEl.textContent = "";
+    for (var k = 0; k < mcCells.length; k++) {
+      mcPicked[k] = false;
+      mcCells[k].classList.remove("is-on");
+      mcCells[k].textContent = "⬛";
     }
+    var lp = document.getElementById("demoLeftPan"), rp = document.getElementById("demoRightPan");
+    if (lp) lp.textContent = "x + 5";
+    if (rp) rp.textContent = "12";
+    if (repEl) { repEl.hidden = true; repEl.classList.remove("is-right", "is-hint"); repEl.textContent = ""; }
   };
+
+  if (voiceBtn && audioEl) {
+    voiceBtn.addEventListener("click", function () {
+      var targetAudio = curTheme === "minecraft" ? "static/demo-voice-mc.ogg" : "static/demo-voice-eq.ogg";
+      try {
+        audioEl.pause();
+        audioEl.src = targetAudio;
+        audioEl.currentTime = 0;
+        audioEl.play().catch(function () {});
+      } catch (e) {}
+    });
+  }
 
   demoBox.addEventListener("click", function (ev) {
     var el = ev.target;
@@ -130,30 +160,50 @@
     if (!el || !el.closest) return;
     var tab = el.closest("[data-demo-theme]");
     if (tab) {
-      var key = tab.getAttribute("data-demo-theme");
-      var t = themes[key];
-      if (!t) return;
+      curTheme = tab.getAttribute("data-demo-theme") || "scales";
       for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("is-active", tabs[i] === tab);
-      if (exEl) exEl.textContent = t.explain;
-      if (qEl) qEl.textContent = t.question;
+      if (pSc) pSc.hidden = curTheme !== "scales";
+      if (pMc) pMc.hidden = curTheme !== "minecraft";
+      if (pFb) pFb.hidden = curTheme !== "football";
+      if (betaBtn) {
+        var m = curTheme === "minecraft" ? "6" : (curTheme === "football" ? "9" : "2");
+        betaBtn.href = "https://beta.svoi-put.ru/?from=site&src=" + encodeURIComponent(src) + "&mod=" + m;
+      }
       clearAnswer();
+      return;
+    }
+    var mc = el.closest(".demo-mc-cell");
+    if (mc) {
+      var idx = Number(mc.getAttribute("data-mc-idx"));
+      mcPicked[idx] = !mcPicked[idx];
+      mc.classList.toggle("is-on", mcPicked[idx]);
+      mc.textContent = mcPicked[idx] ? "🟩" : "⬛";
+      var cnt = 0;
+      for (var m2 = 0; m2 < mcPicked.length; m2++) if (mcPicked[m2]) cnt++;
+      if (cnt === 3) showReply(true, "✓ Верно! 3/4 стака — это 3 равных блока из 4. В кабинете ИИ сразу разберёт с тобой и сложение, и фото тетради!");
+      else if (cnt > 3) showReply(false, "Выбрано 4 из 4 — это целый стак! Убери 1 лишний блок.");
+      else showReply(false, "Выбрано " + cnt + " из 4. Нужно ещё " + (3 - cnt) + " блок(а).");
       return;
     }
     var opt = el.closest("[data-demo-ans]");
     if (opt) {
       var ans = opt.getAttribute("data-demo-ans");
       for (var j = 0; j < opts.length; j++) opts[j].classList.remove("is-right", "is-wrong");
-      if (!repEl) return;
-      repEl.hidden = false;
-      repEl.classList.remove("is-right", "is-hint");
-      if (ans === "right") {
+      if (ans === "scales_ok") {
         opt.classList.add("is-right");
-        repEl.classList.add("is-right");
-        repEl.textContent = "✓ Верно: 25 × 4 = 100 и 15 × 4 = 60, значит 60%. Тему пометили как предварительно освоенную — вернём похожую задачу на повтор через пару дней и добавили в вечерний отчёт родителю.";
+        var lp2 = document.getElementById("demoLeftPan"), rp2 = document.getElementById("demoRightPan");
+        if (lp2) lp2.textContent = "x";
+        if (rp2) rp2.textContent = "12 − 5 (7)";
+        showReply(true, "✓ Точно! Равновесие сохранилось: x = 12 − 5 = 7. Ребёнок сам находит ответ, а код проверяет каждый шаг.");
+      } else if (ans === "scales_bad") {
+        opt.classList.add("is-wrong");
+        showReply(false, "Если прибавить 5, слева станет x + 10. Чтобы 5 ушло с левой чаши, нужно противоположное действие — вычитание.");
+      } else if (ans === "right") {
+        opt.classList.add("is-right");
+        showReply(true, "✓ Верно: 25 × 4 = 100 и 15 × 4 = 60, значит 60%. Тему добавили в повтор через пару дней и в отчёт родителю.");
       } else {
         opt.classList.add("is-wrong");
-        repEl.classList.add("is-hint");
-        repEl.textContent = "Почти, давай по шагам без угадывания: 15 из 25 — это дробь 15/25. На сколько нужно умножить 25, чтобы получилось 100? Умножь 15 на это же число — сколько выйдет?";
+        showReply(false, "Почти: 15 из 25 — это дробь 15/25. На сколько нужно умножить 25, чтобы получилось 100? Умножь 15 на это же число!");
       }
     }
   });
