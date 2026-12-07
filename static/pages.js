@@ -26,7 +26,7 @@
           note5 = document.querySelector(".hero .note");
       if (ey5) ey5.textContent = "Бесплатный тест · Математика 5 класс (подходит для 4–6 кл.)";
       if (h15) h15.textContent = "Математика 5 класс с ИИ-наставником — откройте бесплатно прямо сейчас.";
-      if (note5) note5.textContent = "40 коротких видео, 18 анти-чит игр, практика уровня ВПР и ИИ-помощник без готовых ответов из ГДЗ. Вход без имени, телефона и почты.";
+      if (note5) note5.textContent = "40 коротких видео, 18 интерактивных игр, практика уровня ВПР и ИИ-помощник без готовых ответов из ГДЗ. Вход без имени, телефона и почты.";
     } catch (e) {}
   }
 
@@ -134,7 +134,8 @@
     for (var k = 0; k < mcCells.length; k++) {
       mcPicked[k] = false;
       mcCells[k].classList.remove("is-on");
-      mcCells[k].textContent = "⬛";
+      mcCells[k].setAttribute("aria-pressed", "false");
+      mcCells[k].textContent = "1/4";
     }
     var lp = document.getElementById("demoLeftPan"), rp = document.getElementById("demoRightPan");
     if (lp) lp.textContent = "x + 5";
@@ -177,11 +178,12 @@
       var idx = Number(mc.getAttribute("data-mc-idx"));
       mcPicked[idx] = !mcPicked[idx];
       mc.classList.toggle("is-on", mcPicked[idx]);
-      mc.textContent = mcPicked[idx] ? "🟩" : "⬛";
+      mc.setAttribute("aria-pressed", mcPicked[idx] ? "true" : "false");
+      mc.textContent = mcPicked[idx] ? "✓ 1/4" : "1/4";
       var cnt = 0;
       for (var m2 = 0; m2 < mcPicked.length; m2++) if (mcPicked[m2]) cnt++;
-      if (cnt === 3) showReply(true, "✓ Верно! 3/4 стака — это 3 равных блока из 4. В кабинете ИИ сразу разберёт с тобой и сложение, и фото тетради!");
-      else if (cnt > 3) showReply(false, "Выбрано 4 из 4 — это целый стак! Убери 1 лишний блок.");
+      if (cnt === 3) showReply(true, "Верно! 3/4 стака — это 3 равных блока из 4. В тренажёре наставник разберёт и сложение дробей, и фото тетради.");
+      else if (cnt > 3) showReply(false, "Выбрано 4 из 4 — это целый стак. Уберите 1 лишний блок.");
       else showReply(false, "Выбрано " + cnt + " из 4. Нужно ещё " + (3 - cnt) + " блок(а).");
       return;
     }
@@ -194,13 +196,13 @@
         var lp2 = document.getElementById("demoLeftPan"), rp2 = document.getElementById("demoRightPan");
         if (lp2) lp2.textContent = "x";
         if (rp2) rp2.textContent = "12 − 5 (7)";
-        showReply(true, "✓ Точно! Равновесие сохранилось: x = 12 − 5 = 7. Ребёнок сам находит ответ, а код проверяет каждый шаг.");
+        showReply(true, "Точно! Равновесие сохранилось: x = 12 − 5 = 7. Ребёнок сам находит ответ, а тренажёр проверяет каждый шаг.");
       } else if (ans === "scales_bad") {
         opt.classList.add("is-wrong");
         showReply(false, "Если прибавить 5, слева станет x + 10. Чтобы 5 ушло с левой чаши, нужно противоположное действие — вычитание.");
       } else if (ans === "right") {
         opt.classList.add("is-right");
-        showReply(true, "✓ Верно: 25 × 4 = 100 и 15 × 4 = 60, значит 60%. Тему добавили в повтор через пару дней и в отчёт родителю.");
+        showReply(true, "Верно: 25 × 4 = 100 и 15 × 4 = 60, значит 60%. Тему добавили в повтор через пару дней и в отчёт родителю.");
       } else {
         opt.classList.add("is-wrong");
         showReply(false, "Почти: 15 из 25 — это дробь 15/25. На сколько нужно умножить 25, чтобы получилось 100? Умножь 15 на это же число!");
